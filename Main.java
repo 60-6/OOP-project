@@ -1,52 +1,49 @@
 import java.util.Scanner;
 
-// ===== person 1 =====
+// ╭── person 1 ─────────────────────────────────────────────────────────────────────────────────────────╮
 
 class Employee {
 
     private int id;
     private String name;
-    protected double salary;   // protected: Manager (the child class) can use it directly
+    protected double salary;
 
-    // constructor: runs on "new Employee(...)", "this" means the object's own field
     public Employee(int id, String name, double salary) {
         this.id = id;
         this.name = name;
-        this.salary = salary;
+        setSalary(salary);
     }
 
-    // getter: lets other classes read a private field
     public int getId() {
         return id;
     }
 
-    // setter: lets other classes change a private field, but refuses negative values
+    public String getName() {
+        return name;
+    }
+
     public void setSalary(double salary) {
         if (salary >= 0) this.salary = salary;
-        else System.out.println("salary can't be negative");
+        else System.out.println("salary can't be negative, set to 0");
     }
 
     public double getPay() {
         return salary;
     }
 
-    public void print() {
-        System.out.println(id + "  " + name + "  " + getPay());
-    }
-
 }
 
-// Manager extends Employee: it gets everything Employee has, plus a bonus
 class Manager extends Employee {
 
     private double bonus;
 
     public Manager(int id, String name, double salary, double bonus) {
-        super(id, name, salary);   // runs Employee's constructor
-        this.bonus = bonus;
+        super(id, name, salary);
+
+        if (bonus >= 0) this.bonus = bonus;
+        else System.out.println("bonus can't be negative, set to 0");
     }
 
-    // replaces Employee's getPay, so a manager's pay includes the bonus
     @Override
     public double getPay() {
         return salary + bonus;
@@ -54,32 +51,44 @@ class Manager extends Employee {
 
 }
 
+// ├── person 2 ─────────────────────────────────────────────────────────────────────────────────────────┤
+
 public class Main {
 
-    static Scanner in = new Scanner(System.in);
+    static Scanner in = new Scanner(System.in);   // reads what the user types
 
-// ===== person 2 =====
-
-    // shows the menu again and again until the user types 0
+    // shows the list and the menu again and again until the user types 0
     public static void main(String[] args) {
         while (true) {
-            System.out.print("\n1 add\n2 list\n3 change salary\n0 exit\n> ");
+            list();
+            System.out.print("\n1 add\n0 exit\n> ");
 
+            // runs the case that matches the number typed
             switch (in.nextInt()) {
                 case 1: add(); break;
-                case 2: list(); break;
-                case 3: change(); break;
                 case 0: return;
                 default: System.out.println("invalid choice");
             }
         }
     }
 
-// ===== person 3 =====
+// ├── person 3 ─────────────────────────────────────────────────────────────────────────────────────────┤
 
     // the array has 10 slots, count is how many are filled
     static Employee[] staff = new Employee[10];
     static int count = 0;
+
+    // polymorphism: getPay() runs Manager's version for managers and Employee's for the rest
+    static void list() {
+        System.out.println();
+        if (count == 0) System.out.println("no employees yet");
+
+        for (int i = 0; i < count; i++) {
+            System.out.println(staff[i].getId() + "  " + staff[i].getName() + "  " + staff[i].getPay());
+        }
+    }
+
+// ├── person 4 ─────────────────────────────────────────────────────────────────────────────────────────┤
 
     static void add() {
         if (count == staff.length) {
@@ -93,13 +102,6 @@ public class Main {
         String name = in.next();
         System.out.print("salary: ");
         double salary = in.nextDouble();
-
-        // keeps asking until the salary isn't negative
-        while (salary < 0) {
-            System.out.print("can't be negative, again: ");
-            salary = in.nextDouble();
-        }
-
         System.out.print("manager? (y/n): ");
 
         // a Manager can go in an Employee array because a Manager is an Employee
@@ -110,30 +112,9 @@ public class Main {
             staff[count] = new Employee(id, name, salary);
         }
 
-        count++;
+        count++;   // one more slot is filled
     }
 
-    // polymorphism: print() calls getPay(), and Java picks Manager's version for managers
-    static void list() {
-        for (int i = 0; i < count; i++) staff[i].print();
-    }
-
-// ===== person 4 =====
-
-    // finds the employee with that id and changes their salary using the setter
-    static void change() {
-        System.out.print("id: ");
-        int id = in.nextInt();
-
-        for (int i = 0; i < count; i++) {
-            if (staff[i].getId() == id) {
-                System.out.print("new salary: ");
-                staff[i].setSalary(in.nextDouble());
-                return;
-            }
-        }
-
-        System.out.println("not found");
-    }
+// ╰─────────────────────────────────────────────────────────────────────────────────────────────────────╯
 
 }
